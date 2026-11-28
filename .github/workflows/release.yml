@@ -45,4 +45,4 @@ jobs:
           files: |
             dist/SpotlightFetcher-Setup.exe
             dist/SpotlightFetcher.exe
-            dist/SpotlightFetcher-v${{ steps.ver.outputs.version }}-portable.zip
+            dist/SpotlightFetcher-portable.zip

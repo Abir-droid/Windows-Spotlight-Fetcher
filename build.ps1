@@ -90,7 +90,7 @@ $portableStage = Join-Path $distDir 'portable_stage'
 if (Test-Path $portableStage) { Remove-Item $portableStage -Recurse -Force }
 New-Item -ItemType Directory -Path $portableStage -Force | Out-Null
 Copy-Item $appExe, (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE') -Destination $portableStage -Force
-$portableZip = Join-Path $distDir "SpotlightFetcher-v$Version-portable.zip"
+$portableZip = Join-Path $distDir "SpotlightFetcher-portable.zip"
 if (Test-Path $portableZip) { Remove-Item $portableZip -Force }
 Compress-Archive -Path "$portableStage\*" -DestinationPath $portableZip -Force
 Remove-Item $portableStage -Recurse -Force

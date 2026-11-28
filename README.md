@@ -5,7 +5,7 @@
 **Automatically save desktop-ready horizontal Windows Spotlight wallpapers without touching Windows' original cache files.**
 
 [![Download Installer](https://img.shields.io/badge/Download-Installer%20(.exe)-0067C0?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest/download/SpotlightFetcher-Setup.exe)
-[![Download Portable](https://img.shields.io/badge/Download-Portable%20(.exe)-2EA44F?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest/download/SpotlightFetcher.exe)
+[![Download Portable](https://img.shields.io/badge/Download-Portable%20(.zip)-2EA44F?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest/download/SpotlightFetcher-portable.zip)
 [![Latest Release](https://img.shields.io/github/v/release/Abir-droid/Windows-Spotlight-Fetcher?style=for-the-badge&color=555555)](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest)
 
 [![Windows 10 / 11](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=flat-square)](#installation)
@@ -44,8 +44,8 @@
    - Registers in **Windows Settings → Apps → Installed apps** for clean one-click uninstall
 
 ### Option 2 — Portable
-1. Download [![SpotlightFetcher.exe](https://img.shields.io/badge/Download-SpotlightFetcher.exe-2EA44F?style=flat-square)](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest/download/SpotlightFetcher.exe) or [`SpotlightFetcher-portable.zip`](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest)
-2. Run `SpotlightFetcher.exe` directly from any folder.
+1. Click [![Download Portable](https://img.shields.io/badge/Download-SpotlightFetcher--portable.zip-2EA44F?style=flat-square)](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest/download/SpotlightFetcher-portable.zip) *(or grab standalone [`SpotlightFetcher.exe`](https://github.com/Abir-droid/Windows-Spotlight-Fetcher/releases/latest/download/SpotlightFetcher.exe))*.
+2. Extract and run `SpotlightFetcher.exe` directly from any folder.
 
 ---
 
@@ -69,7 +69,7 @@ Requires Windows 10/11 (uses the built-in `.NET Framework 4.x` C# compiler `csc.
 Generated artifacts in `dist\`:
 - `dist\SpotlightFetcher.exe` — standalone portable executable
 - `dist\SpotlightFetcher-Setup.exe` — self-contained GUI installer & uninstaller
-- `dist\SpotlightFetcher-v<version>-portable.zip` — portable archive
+- `dist\SpotlightFetcher-portable.zip` — portable archive
 
 ## Creating a New Release
 
