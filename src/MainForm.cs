@@ -34,8 +34,19 @@ namespace SpotlightFetcher
             Shown += OnFormShown;
         }
 
+        private static int S(int px, float scale)
+        {
+            return (int)Math.Round(px * scale);
+        }
+
         private void InitializeUi()
         {
+            float scale = 1.0f;
+            using (Graphics g = CreateGraphics())
+            {
+                scale = g.DpiX / 96f;
+            }
+
             var verAttr = Assembly.GetExecutingAssembly()
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>();
             string versionSuffix = verAttr != null && !string.IsNullOrWhiteSpace(verAttr.InformationalVersion)
@@ -44,8 +55,9 @@ namespace SpotlightFetcher
 
             Text = "Windows Spotlight Fetcher" + versionSuffix;
             Font = new Font("Segoe UI", 9.5f);
-            ClientSize = new Size(650, 520);
-            MinimumSize = new Size(600, 480);
+            BackColor = Color.FromArgb(248, 249, 251);
+            ClientSize = new Size(S(720, scale), S(560, scale));
+            MinimumSize = new Size(S(640, scale), S(500, scale));
             StartPosition = FormStartPosition.CenterScreen;
 
             try
@@ -57,155 +69,248 @@ namespace SpotlightFetcher
                 // Ignore if icon cannot be extracted.
             }
 
+            var root = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(S(14, scale)),
+                ColumnCount = 1,
+                RowCount = 6
+            };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
             // Save location group
             var grpFolder = new GroupBox
             {
                 Text = "Save Location",
-                Location = new Point(14, 12),
-                Size = new Size(622, 68),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(10, 6, 10, 10),
+                Margin = new Padding(0, 0, 0, 8)
             };
+
+            var folderGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                RowCount = 1
+            };
+            folderGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            folderGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
             _txtFolder = new TextBox
             {
-                Location = new Point(14, 28),
-                Size = new Size(500, 25),
+                Dock = DockStyle.Fill,
                 ReadOnly = true,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                BackColor = Color.White,
+                Margin = new Padding(0, 4, 8, 0)
             };
 
             _btnBrowse = new Button
             {
                 Text = "Browse...",
-                Location = new Point(522, 26),
-                Size = new Size(86, 28),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(12, 3, 12, 3),
+                Margin = new Padding(0, 2, 0, 0)
             };
             _btnBrowse.Click += delegate { ChooseFolder(true); };
 
-            grpFolder.Controls.Add(_txtFolder);
-            grpFolder.Controls.Add(_btnBrowse);
+            folderGrid.Controls.Add(_txtFolder, 0, 0);
+            folderGrid.Controls.Add(_btnBrowse, 1, 0);
+            grpFolder.Controls.Add(folderGrid);
 
             // Sources group
             var grpSources = new GroupBox
             {
                 Text = "Spotlight Sources (originals are never modified)",
-                Location = new Point(14, 88),
-                Size = new Size(622, 82),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(10, 6, 10, 8),
+                Margin = new Padding(0, 0, 0, 8)
+            };
+
+            var sourcesFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
             };
 
             _chkLockScreen = new CheckBox
             {
                 Text = "Lock Screen Spotlight (ContentDeliveryManager\\LocalState\\Assets)",
-                Location = new Point(14, 24),
-                AutoSize = true
+                AutoSize = true,
+                Margin = new Padding(0, 2, 0, 4)
             };
             _chkLockScreen.CheckedChanged += delegate { SaveSourceToggles(); };
 
             _chkDesktopIris = new CheckBox
             {
                 Text = "Windows 11 Desktop Spotlight (MicrosoftWindows.Client.CBS\\IrisService)",
-                Location = new Point(14, 50),
-                AutoSize = true
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 2)
             };
             _chkDesktopIris.CheckedChanged += delegate { SaveSourceToggles(); };
 
-            grpSources.Controls.Add(_chkLockScreen);
-            grpSources.Controls.Add(_chkDesktopIris);
+            sourcesFlow.Controls.Add(_chkLockScreen);
+            sourcesFlow.Controls.Add(_chkDesktopIris);
+            grpSources.Controls.Add(sourcesFlow);
 
             // Schedule group
             var grpSchedule = new GroupBox
             {
                 Text = "Automatic Daily Fetch Schedule",
-                Location = new Point(14, 178),
-                Size = new Size(622, 88),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(10, 6, 10, 8),
+                Margin = new Padding(0, 0, 0, 10)
+            };
+
+            var schedGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                RowCount = 2
+            };
+            schedGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            schedGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            schedGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            var schedRow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0)
             };
 
             _chkSchedule = new CheckBox
             {
                 Text = "Run automatically every day at:",
-                Location = new Point(14, 28),
-                AutoSize = true
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 6, 8, 2)
             };
 
             _timePicker = new DateTimePicker
             {
                 Format = DateTimePickerFormat.Time,
                 ShowUpDown = true,
-                Location = new Point(236, 24),
-                Size = new Size(115, 25)
+                Width = S(125, scale),
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, S(3, scale), S(10, scale), S(2, scale))
             };
 
             _btnSaveSchedule = new Button
             {
                 Text = "Apply Schedule",
-                Location = new Point(365, 22),
-                Size = new Size(118, 28)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(12, 3, 12, 3),
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 1, 0, 2)
             };
             _btnSaveSchedule.Click += delegate { ApplySchedule(); };
 
+            schedRow.Controls.Add(_chkSchedule);
+            schedRow.Controls.Add(_timePicker);
+            schedRow.Controls.Add(_btnSaveSchedule);
+
             _lblScheduleStatus = new Label
             {
-                Location = new Point(14, 58),
-                Size = new Size(590, 20),
+                AutoSize = true,
                 ForeColor = Color.DimGray,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Margin = new Padding(2, 6, 0, 2)
             };
 
-            grpSchedule.Controls.Add(_chkSchedule);
-            grpSchedule.Controls.Add(_timePicker);
-            grpSchedule.Controls.Add(_btnSaveSchedule);
-            grpSchedule.Controls.Add(_lblScheduleStatus);
+            schedGrid.Controls.Add(schedRow, 0, 0);
+            schedGrid.Controls.Add(_lblScheduleStatus, 0, 1);
+            grpSchedule.Controls.Add(schedGrid);
 
             // Action bar
+            var actionFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0, 0, 0, 6)
+            };
+
             _btnFetchNow = new Button
             {
                 Text = "Fetch New Horizontal Images Now",
-                Location = new Point(14, 276),
-                Size = new Size(245, 34),
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(14, 6, 14, 6),
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                BackColor = Color.FromArgb(0, 103, 192),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(0, 0, 10, 0)
             };
+            _btnFetchNow.FlatAppearance.BorderSize = 0;
             _btnFetchNow.Click += delegate { RunFetchAsync(); };
 
             _btnOpenFolder = new Button
             {
                 Text = "Open Save Folder",
-                Location = new Point(270, 276),
-                Size = new Size(140, 34)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(12, 6, 12, 6),
+                Margin = new Padding(0)
             };
             _btnOpenFolder.Click += delegate { OpenSaveFolder(); };
 
+            actionFlow.Controls.Add(_btnFetchNow);
+            actionFlow.Controls.Add(_btnOpenFolder);
+
             var lblFilterNote = new Label
             {
-                Text = "Filter: Landscape only (width > height, >= 1280x720) | Skips existing/duplicate files",
-                Location = new Point(14, 316),
-                Size = new Size(622, 20),
+                Text = "Filter: Landscape only (width > height, >= 1280x720) | Skips existing and duplicate files",
+                AutoSize = true,
                 ForeColor = Color.DimGray,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Margin = new Padding(2, 0, 0, 6)
             };
 
             // Log output
             _txtLog = new TextBox
             {
-                Location = new Point(14, 340),
-                Size = new Size(622, 166),
+                Dock = DockStyle.Fill,
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
                 BackColor = Color.White,
                 Font = new Font("Consolas", 9f),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
+                Margin = new Padding(0)
             };
 
-            Controls.Add(grpFolder);
-            Controls.Add(grpSources);
-            Controls.Add(grpSchedule);
-            Controls.Add(_btnFetchNow);
-            Controls.Add(_btnOpenFolder);
-            Controls.Add(lblFilterNote);
-            Controls.Add(_txtLog);
+            root.Controls.Add(grpFolder, 0, 0);
+            root.Controls.Add(grpSources, 0, 1);
+            root.Controls.Add(grpSchedule, 0, 2);
+            root.Controls.Add(actionFlow, 0, 3);
+            root.Controls.Add(lblFilterNote, 0, 4);
+            root.Controls.Add(_txtLog, 0, 5);
+
+            Controls.Add(root);
         }
 
         private void LoadConfigToUi()

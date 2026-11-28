@@ -362,14 +362,27 @@ namespace SpotlightFetcherSetup
         private CheckBox _chkLaunch;
         private Button _btnInstall;
 
+        private static int S(int px, float scale)
+        {
+            return (int)Math.Round(px * scale);
+        }
+
         public SetupForm()
         {
+            float scale = 1.0f;
+            using (Graphics g = CreateGraphics())
+            {
+                scale = g.DpiX / 96f;
+            }
+
             string version = InstallerProgram.GetAppVersion();
             Text = "Windows Spotlight Fetcher Setup (v" + version + ")";
             Font = new Font("Segoe UI", 9.5f);
-            ClientSize = new Size(500, 260);
+            BackColor = Color.FromArgb(248, 249, 251);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
             StartPosition = FormStartPosition.CenterScreen;
 
             try
@@ -381,41 +394,67 @@ namespace SpotlightFetcherSetup
                 // Ignore icon extraction failure.
             }
 
+            var root = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(S(18, scale)),
+                ColumnCount = 1,
+                RowCount = 7
+            };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+
             var lblTitle = new Label
             {
                 Text = "Install Windows Spotlight Fetcher v" + version,
-                Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
-                Location = new Point(16, 14),
-                AutoSize = true
+                Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 4)
             };
 
             var lblDesc = new Label
             {
                 Text = "Extracts desktop-suitable horizontal Windows Spotlight wallpapers without modifying originals.",
-                Location = new Point(16, 42),
-                Size = new Size(468, 34),
-                ForeColor = Color.DimGray
+                AutoSize = true,
+                ForeColor = Color.DimGray,
+                Margin = new Padding(0, 0, 0, 14)
             };
 
             var lblDir = new Label
             {
                 Text = "Install folder:",
-                Location = new Point(16, 82),
-                AutoSize = true
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 4)
             };
+
+            var dirGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = new Padding(0, 0, 0, 12)
+            };
+            dirGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            dirGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
             _txtInstallDir = new TextBox
             {
                 Text = InstallerProgram.DefaultInstallDir(),
-                Location = new Point(16, 104),
-                Size = new Size(376, 25)
+                Width = S(400, scale),
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                Margin = new Padding(0, S(3, scale), S(8, scale), 0)
             };
 
             var btnBrowse = new Button
             {
                 Text = "Browse...",
-                Location = new Point(400, 102),
-                Size = new Size(84, 28)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(12, 3, 12, 3),
+                Margin = new Padding(0)
             };
             btnBrowse.Click += delegate
             {
@@ -429,57 +468,91 @@ namespace SpotlightFetcherSetup
                 }
             };
 
+            dirGrid.Controls.Add(_txtInstallDir, 0, 0);
+            dirGrid.Controls.Add(btnBrowse, 1, 0);
+
+            var shortcutRow = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0, 0, 0, 6)
+            };
+
             _chkStartMenu = new CheckBox
             {
                 Text = "Create Start Menu shortcut",
                 Checked = true,
-                Location = new Point(16, 140),
-                AutoSize = true
+                AutoSize = true,
+                Margin = new Padding(0, 0, 18, 0)
             };
 
             _chkDesktop = new CheckBox
             {
                 Text = "Create Desktop shortcut",
                 Checked = false,
-                Location = new Point(240, 140),
-                AutoSize = true
+                AutoSize = true,
+                Margin = new Padding(0)
             };
+
+            shortcutRow.Controls.Add(_chkStartMenu);
+            shortcutRow.Controls.Add(_chkDesktop);
 
             _chkLaunch = new CheckBox
             {
                 Text = "Launch Windows Spotlight Fetcher after install",
                 Checked = true,
-                Location = new Point(16, 170),
-                AutoSize = true
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 16)
             };
 
-            _btnInstall = new Button
+            var btnRow = new FlowLayoutPanel
             {
-                Text = "Install",
-                Location = new Point(296, 210),
-                Size = new Size(92, 32),
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.RightToLeft,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0)
             };
-            _btnInstall.Click += OnInstallClick;
 
             var btnCancel = new Button
             {
                 Text = "Cancel",
-                Location = new Point(394, 210),
-                Size = new Size(90, 32)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(14, 5, 14, 5),
+                Margin = new Padding(8, 0, 0, 0)
             };
             btnCancel.Click += delegate { Close(); };
 
-            Controls.Add(lblTitle);
-            Controls.Add(lblDesc);
-            Controls.Add(lblDir);
-            Controls.Add(_txtInstallDir);
-            Controls.Add(btnBrowse);
-            Controls.Add(_chkStartMenu);
-            Controls.Add(_chkDesktop);
-            Controls.Add(_chkLaunch);
-            Controls.Add(_btnInstall);
-            Controls.Add(btnCancel);
+            _btnInstall = new Button
+            {
+                Text = "Install",
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(18, 5, 18, 5),
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                BackColor = Color.FromArgb(0, 103, 192),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(0)
+            };
+            _btnInstall.FlatAppearance.BorderSize = 0;
+            _btnInstall.Click += OnInstallClick;
+
+            btnRow.Controls.Add(btnCancel);
+            btnRow.Controls.Add(_btnInstall);
+
+            root.Controls.Add(lblTitle, 0, 0);
+            root.Controls.Add(lblDesc, 0, 1);
+            root.Controls.Add(lblDir, 0, 2);
+            root.Controls.Add(dirGrid, 0, 3);
+            root.Controls.Add(shortcutRow, 0, 4);
+            root.Controls.Add(_chkLaunch, 0, 5);
+            root.Controls.Add(btnRow, 0, 6);
+
+            Controls.Add(root);
         }
 
         private void OnInstallClick(object sender, EventArgs e)
